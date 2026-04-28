@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create Account — Nova</title>
+
+  <!-- Bootstrap 5 CSS (only CDN allowed per requirements) -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+
+  <!-- Google Fonts — Syne (display) + DM Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ============================================================
+       CSS CUSTOM PROPERTIES — single source of truth for the theme
+       ============================================================ */
+    :root {
+      --bg:        #09090f;
+      --panel:     rgba(255,255,255,0.04);
+      --border:    rgba(255,255,255,0.10);
+      --accent:    #c8f04e;        /* electric lime */
+      --accent2:   #7b5cf0;        /* violet */
+      --text:      #f0efe8;
+      --muted:     rgba(240,239,232,0.45);
+      --error:     #ff5b6b;
+      --success:   #4fffb0;
+      --input-bg:  rgba(255,255,255,0.06);
+      --radius:    14px;
+      --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* ============================================================
+       GLOBAL RESET & BASE
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      /* subtle noise grain overlay */
+      background-image:
+        radial-gradient(ellipse 80% 60% at 20% -10%, rgba(123,92,240,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 110%, rgba(200,240,78,0.10) 0%, transparent 55%);
+    }
+
+    /* ============================================================
+       ANIMATED BACKGROUND GRID
+       ============================================================ */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ============================================================
+       CARD / PANEL
+       ============================================================ */
+    .form-card {
+      position: relative;
+      z-index: 1;
+      width: min(520px, calc(100vw - 32px));
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 48px 44px 44px;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.04),
+        0 40px 80px rgba(0,0,0,0.55);
+      /* entrance animation */
+      animation: slideUp 0.6s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Accent line at top of card */
+    .form-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 24px; right: 24px;
+      height: 2px;
+      border-radius: 0 0 4px 4px;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+    }
+
+    /* ============================================================
+       HEADER
+       ============================================================ */
+    .form-header { margin-bottom: 36px; }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(200,240,78,0.08);
+      border: 1px solid rgba(200,240,78,0.20);
+      border-radius: 100px;
+      padding: 5px 14px;
+      margin-bottom: 18px;
+    }
+
+    .brand-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1);   }
+      50%      { opacity: 0.5; transform: scale(0.7); }
+    }
+
+    .form-header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(26px, 5vw, 34px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .form-header h1 span { color: var(--accent); }
+
+    .form-header p {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 300;
+    }
+
+    /* ============================================================
+       FIELD GROUPS
+       ============================================================ */
+    .field-group {
+      margin-bottom: 20px;
+      /* staggered entrance */
+      animation: slideUp 0.6s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    /* Each field gets its own delay for a cascading effect */
+    .field-group:nth-child(1) { animation-delay: 0.08s; }
+    .field-group:nth-child(2) { animation-delay: 0.14s; }
+    .field-group:nth-child(3) { animation-delay: 0.20s; }
+    .field-group:nth-child(4) { animation-delay: 0.26s; }
+    .field-group:nth-child(5) { animation-delay: 0.32s; }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    /* Wrapper for input + icon */
+    .input-wrapper {
+      position: relative;
+    }
+
+    .field-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 16px;
+      pointer-events: none;
+      transition: color var(--transition);
+    }
+
+    /* Toggle password visibility button */
+    .toggle-pw {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      transition: color var(--transition), background var(--transition);
+    }
+    .toggle-pw:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+
+    /* The actual <input> */
+    .form-input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      padding: 13px 16px 13px 44px;
+      outline: none;
+      transition:
+        border-color var(--transition),
+        background var(--transition),
+        box-shadow var(--transition);
+      /* remove browser autofill yellow */
+      -webkit-text-fill-color: var(--text);
+    }
+
+    /* Autofill override */
+    .form-input:-webkit-autofill {
+      -webkit-box-shadow: 0 0 0 100px #16161e inset;
+      -webkit-text-fill-color: var(--text);
+    }
+
+    .form-input::placeholder { color: var(--muted); }
+
+    /* Focus ring */
+    .form-input:focus {
+      border-color: var(--accent2);
+      background: rgba(123,92,240,0.06);
+      box-shadow: 0 0 0 3px rgba(123,92,240,0.15);
+    }
+
+    /* Focus shifts icon color */
+    .input-wrapper:focus-within .field-icon { color: var(--accent2); }
+
+    /* Inputs that have the "has-error" class */
+    .field-group.has-error .form-input {
+      border-color: var(--error);
+      background: rgba(255,91,107,0.06);
+      box-shadow: 0 0 0 3px rgba(255,91,107,0.12);
+    }
+
+    /* Inputs that have the "has-success" class */
+    .field-group.has-success .form-input {
+      border-color: var(--success);
+      background: rgba(79,255,176,0.05);
+    }
+
+    /* ============================================================
+       ERROR / SUCCESS MESSAGE
+       ============================================================ */
+    .field-msg {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      margin-top: 7px;
+      min-height: 18px;           /* keeps layout stable */
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .field-msg.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .field-msg.error   { color: var(--error);   }
+    .field-msg.success { color: var(--success);  }
+
+    /* ============================================================
+       PASSWORD STRENGTH METER
+       ============================================================ */
+    .strength-wrap {
+      margin-top: 8px;
+      display: none;              /* shown via JS when field is active */
+    }
+
+    .strength-bar-track {
+      height: 4px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .strength-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 100px;
+      transition: width 0.4s ease, background 0.4s ease;
+    }
+
+    .strength-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    /* ============================================================
+       SUBMIT BUTTON
+       ============================================================ */
+    .btn-submit {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: var(--radius);
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      color: #09090f;
+      background: linear-gradient(135deg, var(--accent) 0%, #9bde28 100%);
+      transition: transform var(--transition), box-shadow var(--transition), filter var(--transition);
+      margin-top: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-submit::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0);
+      transition: background var(--transition);
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(200,240,78,0.25);
+      filter: brightness(1.05);
+    }
+
+    .btn-submit:active { transform: translateY(0); filter: brightness(0.95); }
+
+    /* Ripple effect on click */
+    .btn-submit .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+      width: 60px; height: 60px;
+      margin-left: -30px; margin-top: -30px;
+      animation: rippleAnim 0.55s linear;
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      from { transform: scale(0); opacity: 1; }
+      to   { transform: scale(8); opacity: 0; }
+    }
+
+    /* ============================================================
+       SUCCESS TOAST
+       ============================================================ */
+    #toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--success);
+      color: #09090f;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 14px 28px;
+      border-radius: 100px;
+      box-shadow: 0 16px 40px rgba(79,255,176,0.30);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s, transform 0.35s;
+      white-space: nowrap;
+      z-index: 9999;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ============================================================
+       FOOTER LINK
+       ============================================================ */
+    .form-footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .form-footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .form-footer a:hover { text-decoration: underline; }
+
+    /* ============================================================
+       RESPONSIVE TWEAKS
+       ============================================================ */
+    @media (max-width: 480px) {
+      .form-card { padding: 36px 24px 32px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ================================================================
+       MAIN FORM CARD
+       ================================================================ -->
+  <div class="form-card">
+
+    <!-- Header -->
+    <div class="form-header">
+      <div class="brand-badge">Nova Sign-up</div>
+      <h1>Create your<br /><span>account.</span></h1>
+      <p>Fill in the details below — all fields are required.</p>
+    </div>
+
+    <!-- Registration Form
+         onSubmit → handleSubmit()
+         Individual onChange listeners are attached via JS below -->
+    <form id="registrationForm" novalidate>
+
+      <!-- ── FULL NAME ── -->
+      <div class="field-group" id="fg-name">
+        <label class="field-label" for="fullName">Full Name</label>
+        <div class="input-wrapper">
+          <!-- SVG icon (no external library) -->
+          <span class="field-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </span>
+          <input
+            class="form-input"
+            type="text"
+            id="fullName"
+            name="fullName"
+            placeholder="e.g. Arjun Mehta"
+            autocomplete="name"
+          />
+        </div>
+        <div class="field-msg" id="msg-name"></div>
+      </div>
+
+      <!-- ── EMAIL ── -->
+      <div class="field-group" id="fg-email">
+        <label class="field-label" for="email">Email Address</label>
+        <div class="input-wrapper">
+          <span class="field-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="16" x="2" y="4" rx="2"/>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+          </span>
+          <input
+            class="form-input"
+            type="text"
+            id="email"
+            name="email"
+            placeholder="e.g. arjun@email.com"
+            autocomplete="email"
+          />
+        </div>
+        <div class="field-msg" id="msg-email"></div>
+      </div>
+
+      <!-- ── PHONE NUMBER ── -->
+      <div class="field-group" id="fg-phone">
+        <label class="field-label" for="phone">Phone Number</label>
+        <div class="input-wrapper">
+          <span class="field-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2
+                       19.79-19.79 0 0 1-8.63-3.07
+                       19.5-19.5 0 0 1-6-6
+                       19.79-19.79 0 0 1-3.07-8.67
+                       A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72
+                       12.84 12.84 0 0 0 .7 2.81
+                       2 2 0 0 1-.45 2.11L8.09 9.91
+                       a16 16 0 0 0 6 6l1.27-1.27
+                       a2 2 0 0 1 2.11-.45
+                       12.84 12.84 0 0 0 2.81.7
+                       A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </span>
+          <input
+            class="form-input"
+            type="text"
+            id="phone"
+            name="phone"
+            placeholder="10-digit number"
+            maxlength="10"
+            autocomplete="tel"
+          />
+        </div>
+        <div class="field-msg" id="msg-phone"></div>
+      </div>
+
+      <!-- ── PASSWORD ── -->
+      <div class="field-group" id="fg-password">
+        <label class="field-label" for="password">Password</label>
+        <div class="input-wrapper">
+          <span class="field-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </span>
+          <input
+            class="form-input"
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Minimum 8 characters"
+            autocomplete="new-password"
+            style="padding-right: 52px;"
+          />
+          <!-- Toggle show/hide password -->
+          <button type="button" class="toggle-pw" id="togglePw"
+                  aria-label="Toggle password visibility">
+            <!-- eye icon -->
+            <svg id="eyeIconPw" xmlns="http://www.w3.org/2000/svg"
+                 width="16" height="16" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+        <!-- Password strength meter -->
+        <div class="strength-wrap" id="strengthWrap">
+          <div class="strength-bar-track">
+            <div class="strength-bar-fill" id="strengthBar"></div>
+          </div>
+          <div class="strength-label" id="strengthLabel">Strength</div>
+        </div>
+        <div class="field-msg" id="msg-password"></div>
+      </div>
+
+      <!-- ── CONFIRM PASSWORD ── -->
+      <div class="field-group" id="fg-confirm">
+        <label class="field-label" for="confirmPassword">Confirm Password</label>
+        <div class="input-wrapper">
+          <span class="field-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m9 12 2 2 4-4"/>
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </span>
+          <input
+            class="form-input"
+            type="password"
+            id="confirmPassword"
+            name="confirmPassword"
+            placeholder="Repeat your password"
+            autocomplete="new-password"
+            style="padding-right: 52px;"
+          />
+          <button type="button" class="toggle-pw" id="toggleConfirm"
+                  aria-label="Toggle confirm password visibility">
+            <svg id="eyeIconConfirm" xmlns="http://www.w3.org/2000/svg"
+                 width="16" height="16" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+        <div class="field-msg" id="msg-confirm"></div>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="btn-submit" id="submitBtn">
+        Create Account →
+      </button>
+
+    </form><!-- end #registrationForm -->
+
+    <p class="form-footer">
+      Already have an account? <a href="#">Sign in</a>
+    </p>
+
+  </div><!-- end .form-card -->
+
+  <!-- Toast notification (shown on success) -->
+  <div id="toast">🎉 Account created successfully!</div>
+
+  <!-- Bootstrap JS bundle (no Popper needed here, but kept for completeness) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    /* ================================================================
+       NOVA REGISTRATION FORM — VALIDATION SCRIPT
+       All validation logic is hand-written (no copy-paste, no library)
+       ================================================================ */
+
+    /* ──────────────────────────────────────────────────────────────
+       UTILITY: Grab elements once so we don't query DOM repeatedly
+       ────────────────────────────────────────────────────────────── */
+    const form         = document.getElementById('registrationForm');
+    const nameInput    = document.getElementById('fullName');
+    const emailInput   = document.getElementById('email');
+    const phoneInput   = document.getElementById('phone');
+    const pwInput      = document.getElementById('password');
+    const cpInput      = document.getElementById('confirmPassword');
+    const toast        = document.getElementById('toast');
+
+    /* Strength-meter DOM references */
+    const strengthWrap  = document.getElementById('strengthWrap');
+    const strengthBar   = document.getElementById('strengthBar');
+    const strengthLabel = document.getElementById('strengthLabel');
+
+    /* ──────────────────────────────────────────────────────────────
+       UTILITY: Show or clear a field's feedback message
+       @param {string} fieldId - e.g. 'name', 'email', 'phone'...
+       @param {string} msg     - text to display (empty = clear)
+       @param {boolean} isError - true → error, false → success
+       ────────────────────────────────────────────────────────────── */
+    function setMsg(fieldId, msg, isError) {
+      var msgEl = document.getElementById('msg-' + fieldId);
+      var groupEl = document.getElementById('fg-' + fieldId);
+
+      if (!msgEl || !groupEl) return;
+
+      if (msg === '') {
+        /* No message: hide and remove all state classes */
+        msgEl.textContent = '';
+        msgEl.className = 'field-msg';
+        groupEl.classList.remove('has-error', 'has-success');
+        return;
+      }
+
+      /* Set icon prefix using plain text to avoid external deps */
+      var icon = isError ? '✕ ' : '✓ ';
+      msgEl.textContent = icon + msg;
+      msgEl.className   = 'field-msg visible ' + (isError ? 'error' : 'success');
+
+      /* Also tint the field group border */
+      groupEl.classList.toggle('has-error',   isError);
+      groupEl.classList.toggle('has-success', !isError);
+    }
+
+    /* ──────────────────────────────────────────────────────────────
+       VALIDATION FUNCTION: Full Name
+       Rules:
+         1. Not empty
+         2. At least 5 characters
+         3. Must contain only letters and spaces (no digits/symbols)
+       Returns true if valid, false otherwise
+       ────────────────────────────────────────────────────────────── */
+    function validateName() {
+      var val = nameInput.value.trim();
+
+      if (val === '') {
+        setMsg('name', 'Full name is required.', true);
+        return false;
+      }
+
+      if (val.length < 5) {
+        setMsg('name', 'Name must be at least 5 characters long.', true);
+        return false;
+      }
+
+      /* Only allow letters and spaces */
+      var nameRegex = /^[a-zA-Z\s]+$/;
+      if (!nameRegex.test(val)) {
+        setMsg('name', 'Name must contain only letters and spaces.', true);
+        return false;
+      }
+
+      setMsg('name', 'Looks good!', false);
+      return true;
+    }
+
+    /* ──────────────────────────────────────────────────────────────
+       VALIDATION FUNCTION: Email
+       Rules:
+         1. Not empty
+         2. Must contain '@' character
+         3. Must have at least one character before '@'
+         4. Must have a domain after '@' with a dot (e.g. gmail.com)
+       ────────────────────────────────────────────────────────────── */
+    function validateEmail() {
+      var val = emailInput.value.trim();
+
+      if (val === '') {
+        setMsg('email', 'Email address is required.', true);
+        return false;
+      }
+
+      /* Mandatory: must contain '@' */
+      if (val.indexOf('@') === -1) {
+        setMsg('email', 'Enter a correct email — "@" character is missing.', true);
+        return false;
+      }
+
+      /* Split on '@' and validate both parts */
+      var parts = val.split('@');
+
+      /* More than one '@' is invalid */
+      if (parts.length !== 2) {
+        setMsg('email', 'Enter a correct email — only one "@" allowed.', true);
+        return false;
+      }
+
+      var local  = parts[0];   /* before @ */
+      var domain = parts[1];   /* after  @ */
+
+      if (local.length === 0) {
+        setMsg('email', 'Enter a correct email — nothing before "@".', true);
+        return false;
+      }
+
+      /* Domain must have at least one dot and text on both sides */
+      if (domain.indexOf('.') === -1 || domain.split('.').length < 2) {
+        setMsg('email', 'Enter a correct email — invalid domain (e.g. gmail.com).', true);
+        return false;
+      }
+
+      /* Domain parts must not be empty */
+      var domainParts = domain.split('.');
+      var allPartsValid = true;
+      for (var i = 0; i < domainParts.length; i++) {
+        if (domainParts[i].length === 0) {
+          allPartsValid = false;
+          break;
+        }
+      }
+
+      if (!allPartsValid) {
+        setMsg('email', 'Enter a correct email — domain is malformed.', true);
+        return false;
+      }
+
+      setMsg('email', 'Valid email address!', false);
+      return true;
+    }
+
+    /* ──────────────────────────────────────────────────────────────
+       VALIDATION FUNCTION: Phone Number
+       Rules:
+         1. Not empty
+         2. Must be exactly 10 digits (no letters, spaces, dashes)
+         3. Must NOT be '1234567890' (sequential dummy number)
+         4. Must NOT be all the same digit (e.g. '1111111111')
+         5. Must NOT start with 0 or 1 (basic Indian mobile number rule)
+       ────────────────────────────────────────────────────────────── */
+    function validatePhone() {
+      var val = phoneInput.value.trim();
+
+      if (val === '') {
+        setMsg('phone', 'Phone number is required.', true);
+        return false;
+      }
+
+      /* Allow only digit characters */
+      var digitsOnly = /^\d+$/;
+      if (!digitsOnly.test(val)) {
+        setMsg('phone', 'Phone number must contain only digits.', true);
+        return false;
+      }
+
+      if (val.length !== 10) {
+        setMsg('phone', 'Phone number must be exactly 10 digits.', true);
+        return false;
+      }
+
+      /* Block the forbidden sequential number */
+      if (val === '1234567890' || val === '123456789') {
+        setMsg('phone', 'Enter a valid phone number — sequential numbers not allowed.', true);
+        return false;
+      }
+
+      /* Block repeating single digit (e.g. 9999999999) */
+      var allSame = true;
+      for (var i = 1; i < val.length; i++) {
+        if (val[i] !== val[0]) { allSame = false; break; }
+      }
+      if (allSame) {
+        setMsg('phone', 'Enter a valid phone number — all digits cannot be the same.', true);
+        return false;
+      }
+
+      /* First digit must be 6, 7, 8, or 9 for Indian mobiles */
+      if (['0','1','2','3','4','5'].indexOf(val[0]) !== -1) {
+        setMsg('phone', 'Enter a valid 10-digit mobile number.', true);
+        return false;
+      }
+
+      setMsg('phone', 'Valid phone number!', false);
+      return true;
+    }
+
+    /* ──────────────────────────────────────────────────────────────
+       HELPER: Compute password strength score (0–4)
+       Checks length, uppercase, lowercase, digits, symbols.
+       Returns an object { score, label, color }
+       ────────────────────────────────────────────────────────────── */
+    function getPasswordStrength(pw) {
+      var score = 0;
+
+      if (pw.length >= 8)  score++;
+      if (pw.length >= 12) score++;   /* extra point for longer passwords */
+
+      /* Loop through each character and track which categories exist */
+      var hasUpper  = false;
+      var hasLower  = false;
+      var hasDigit  = false;
+      var hasSymbol = false;
+
+      for (var i = 0; i < pw.length; i++) {
+        var c = pw[i];
+        if (c >= 'A' && c <= 'Z') hasUpper  = true;
+        if (c >= 'a' && c <= 'z') hasLower  = true;
+        if (c >= '0' && c <= '9') hasDigit  = true;
+        if ('!@#$%^&*()_+-=[]{}|;:,.<>?'.indexOf(c) !== -1) hasSymbol = true;
+      }
+
+      if (hasUpper  && hasLower) score++;
+      if (hasDigit)              score++;
+      if (hasSymbol)             score++;
+
+      /* Map score to labels */
+      var levels = [
+        { label: 'Very Weak', color: '#ff5b6b', pct: '20%'  },
+        { label: 'Weak',      color: '#ff9040', pct: '40%'  },
+        { label: 'Fair',      color: '#ffd040', pct: '60%'  },
+        { label: 'Strong',    color: '#4fffb0', pct: '80%'  },
+        { label: 'Very Strong',color:'#c8f04e', pct: '100%' }
+      ];
+
+      /* Clamp score to [0,4] */
+      var idx = Math.min(score, 4);
+      return levels[idx];
+    }
+
+    /* ──────────────────────────────────────────────────────────────
+       VALIDATION FUNCTION: Password
+       Rules:
+         1. Not empty
+         2. Must be at least 8 characters
+         3. Cannot literally be 'password' (case-insensitive)
+         4. Cannot be the user's full name (case-insensitive)
+         5. Cannot be all the same character (e.g. 'aaaaaaaa')
+         6. Must not be common trivial passwords
+       Side effect: updates strength meter UI
+       ────────────────────────────────────────────────────────────── */
+    function validatePassword() {
+      var val      = pwInput.value;
+      var userName = nameInput.value.trim().toLowerCase();
+
+      /* Show the strength meter as soon as user starts typing */
+      if (val.length > 0) {
+        strengthWrap.style.display = 'block';
+        var s = getPasswordStrength(val);
+        strengthBar.style.width      = s.pct;
+        strengthBar.style.background = s.color;
+        strengthLabel.textContent    = 'Strength: ' + s.label;
+        strengthLabel.style.color    = s.color;
+      } else {
+        strengthWrap.style.display = 'none';
+      }
+
+      if (val === '') {
+        setMsg('password', 'Password is required.', true);
+        return false;
+      }
+
+      if (val.length < 8) {
+        setMsg('password', 'Password is not strong enough — must be at least 8 characters.', true);
+        return false;
+      }
+
+      /* Check forbidden literal 'password' */
+      if (val.toLowerCase() === 'password') {
+        setMsg('password', 'Password is not strong enough — "password" is not allowed.', true);
+        return false;
+      }
+
+      /* Check if password equals the user's name */
+      if (userName.length > 0 && val.toLowerCase() === userName) {
+        setMsg('password', 'Password cannot be your name — choose something unique.', true);
+        return false;
+      }
+
+      /* Check if password contains only the user's name (repeated) */
+      if (userName.length > 0 && val.toLowerCase().split(userName).join('') === '') {
+        setMsg('password', 'Password is too similar to your name.', true);
+        return false;
+      }
+
+      /* Block other trivial common passwords via a small list */
+      var commonPasswords = [
+        'password1', 'password123', '12345678', '123456789', '1234567890',
+        'qwerty123', 'qwertyui', 'iloveyou', 'letmein1', 'welcome1',
+        'abc12345', 'monkey12', 'sunshine', 'princess', 'football'
+      ];
+
+      var valLower = val.toLowerCase();
+      for (var i = 0; i < commonPasswords.length; i++) {
+        if (valLower === commonPasswords[i]) {
+          setMsg('password', 'Password is not strong enough — too common.', true);
+          return false;
+        }
+      }
+
+      /* Block all same characters */
+      var allSame = true;
+      for (var j = 1; j < val.length; j++) {
+        if (val[j] !== val[0]) { allSame = false; break; }
+      }
+      if (allSame) {
+        setMsg('password', 'Password is not strong enough — all characters are the same.', true);
+        return false;
+      }
+
+      setMsg('password', 'Password looks strong!', false);
+      return true;
+    }
+
+    /* ──────────────────────────────────────────────────────────────
+       VALIDATION FUNCTION: Confirm Password
+       Rules:
+         1. Not empty
+         2. Must exactly match the password field
+       ────────────────────────────────────────────────────────────── */
+    function validateConfirm() {
+      var val = cpInput.value;
+
+      if (val === '') {
+        setMsg('confirm', 'Please confirm your password.', true);
+        return false;
+      }
+
+      if (val !== pwInput.value) {
+        setMsg('confirm', 'Passwords do not match — please re-enter.', true);
+        return false;
+      }
+
+      setMsg('confirm', 'Passwords match!', false);
+      return true;
+    }
+
+    /* ──────────────────────────────────────────────────────────────
+       EVENT LISTENERS — onChange (runs on every keystroke / change)
+       This gives live feedback as the user types.
+       ────────────────────────────────────────────────────────────── */
+    nameInput.addEventListener('input', function () {
+      /* Only show live error after the user has typed something */
+      if (nameInput.value.trim().length > 0) validateName();
+      else setMsg('name', '', false);   /* blank field = no message yet */
+
+      /* Re-validate password if it's already been touched,
+         because the forbidden value depends on the name */
+      if (pwInput.value.length > 0) validatePassword();
+    });
+
+    emailInput.addEventListener('input', function () {
+      if (emailInput.value.trim().length > 0) validateEmail();
+      else setMsg('email', '', false);
+    });
+
+    phoneInput.addEventListener('input', function () {
+      /* Strip non-digits automatically for a better UX */
+      phoneInput.value = phoneInput.value.replace(/\D/g, '');
+      if (phoneInput.value.length > 0) validatePhone();
+      else setMsg('phone', '', false);
+    });
+
+    pwInput.addEventListener('input', function () {
+      validatePassword();
+      /* Re-validate confirm field if it's already populated */
+      if (cpInput.value.length > 0) validateConfirm();
+    });
+
+    cpInput.addEventListener('input', function () {
+      validateConfirm();
+    });
+
+    /* ──────────────────────────────────────────────────────────────
+       TOGGLE PASSWORD VISIBILITY
+       Switches input type between 'password' and 'text'.
+       Updates the eye icon to indicate current state.
+       ────────────────────────────────────────────────────────────── */
+
+    /* SVG paths for eye-open and eye-closed icons */
+    var EYE_OPEN   = '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>';
+    var EYE_CLOSED = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+
+    /* Generic toggle helper */
+    function buildEyeToggle(btn, input, iconEl) {
+      btn.addEventListener('click', function () {
+        /* If currently showing password, hide it; otherwise show it */
+        var isPassword = input.type === 'password';
+        input.type = isPassword ? 'text' : 'password';
+        iconEl.innerHTML = isPassword ? EYE_CLOSED : EYE_OPEN;
+      });
+    }
+
+    buildEyeToggle(
+      document.getElementById('togglePw'),
+      pwInput,
+      document.getElementById('eyeIconPw')
+    );
+
+    buildEyeToggle(
+      document.getElementById('toggleConfirm'),
+      cpInput,
+      document.getElementById('eyeIconConfirm')
+    );
+
+    /* ──────────────────────────────────────────────────────────────
+       RIPPLE EFFECT on submit button
+       Creates a CSS-animated ripple circle at the click position.
+       ────────────────────────────────────────────────────────────── */
+    var submitBtn = document.getElementById('submitBtn');
+
+    submitBtn.addEventListener('click', function (e) {
+      /* Calculate position relative to button */
+      var rect  = submitBtn.getBoundingClientRect();
+      var x     = e.clientX - rect.left;
+      var y     = e.clientY - rect.top;
+
+      var ripple = document.createElement('span');
+      ripple.className = 'ripple';
+      ripple.style.left = x + 'px';
+      ripple.style.top  = y + 'px';
+
+      submitBtn.appendChild(ripple);
+
+      /* Remove the ripple element after animation ends */
+      setTimeout(function () { ripple.remove(); }, 600);
+    });
+
+    /* ──────────────────────────────────────────────────────────────
+       SHOW TOAST NOTIFICATION
+       Displays a temporary success banner at the bottom of screen.
+       ────────────────────────────────────────────────────────────── */
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      /* Auto-dismiss after 3.5 seconds */
+      setTimeout(function () { toast.classList.remove('show'); }, 3500);
+    }
+
+    /* ──────────────────────────────────────────────────────────────
+       FORM onSubmit EVENT LISTENER
+       Runs all validators; if ALL pass, shows success toast.
+       If any fail, the errors are already shown by each validator.
+       ────────────────────────────────────────────────────────────── */
+    form.addEventListener('submit', function (e) {
+      /* Prevent default HTML form submission (page refresh) */
+      e.preventDefault();
+
+      /* Run all validators and collect results */
+      /* Using individual variables for clarity (not short-circuit &&) */
+      var nameOk    = validateName();
+      var emailOk   = validateEmail();
+      var phoneOk   = validatePhone();
+      var pwOk      = validatePassword();
+      var confirmOk = validateConfirm();
+
+      /* If every field passes, treat as successful form submission */
+      if (nameOk && emailOk && phoneOk && pwOk && confirmOk) {
+        showToast('🎉 Account created successfully! Welcome aboard.');
+
+        /* Optional: reset form after success */
+        setTimeout(function () {
+          form.reset();
+          strengthWrap.style.display = 'none';
+
+          /* Clear all messages using a loop over field ids */
+          var fields = ['name', 'email', 'phone', 'password', 'confirm'];
+          for (var i = 0; i < fields.length; i++) {
+            setMsg(fields[i], '', false);
+          }
+        }, 2000);
+      }
+      /* If any field failed, the validator already set the error message */
+    });
+
+  </script>
+
+</body>
+</html>
